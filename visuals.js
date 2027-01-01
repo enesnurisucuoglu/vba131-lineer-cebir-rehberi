@@ -1321,6 +1321,425 @@
   }
 
   /* ========================================================================
+     LAB 8: 2 Bilinmeyenli Lineer Sistem Geometrisi (Hafta 12)
+     ======================================================================== */
+  function mountSystemGeometryLab(container) {
+    const state = { a1: 1, b1: 2, c1: 8, a2: 3, b2: 4, c2: 20 };
+
+    container.innerHTML = `
+      <div class="lab-grid">
+        <div class="lab-canvas-wrap">
+          <canvas class="lab-canvas" data-sys-canvas width="380" height="380"></canvas>
+        </div>
+        <div class="lab-controls">
+          <div class="lab-preset-row">
+            <button type="button" class="lab-btn active" data-sys-preset="unique">Tek Çözüm (Örnek 1)</button>
+            <button type="button" class="lab-btn" data-sys-preset="infinite">Sonsuz (Örnek 5)</button>
+            <button type="button" class="lab-btn" data-sys-preset="none">Çözüm Yok (Örnek 4)</button>
+          </div>
+          <div class="lab-subcard">
+            <div style="font-size:0.82rem;font-weight:700;color:var(--primary);margin-bottom:6px;">1. Denklem: a₁x + b₁y = c₁</div>
+            <div class="lab-sliders-3">
+              <label class="mini-field"><span>a₁</span><input type="number" step="0.5" data-sys="a1" value="1"></label>
+              <label class="mini-field"><span>b₁</span><input type="number" step="0.5" data-sys="b1" value="2"></label>
+              <label class="mini-field"><span>c₁</span><input type="number" step="1" data-sys="c1" value="8"></label>
+            </div>
+          </div>
+          <div class="lab-subcard">
+            <div style="font-size:0.82rem;font-weight:700;color:var(--accent);margin-bottom:6px;">2. Denklem: a₂x + b₂y = c₂</div>
+            <div class="lab-sliders-3">
+              <label class="mini-field"><span>a₂</span><input type="number" step="0.5" data-sys="a2" value="3"></label>
+              <label class="mini-field"><span>b₂</span><input type="number" step="0.5" data-sys="b2" value="4"></label>
+              <label class="mini-field"><span>c₂</span><input type="number" step="1" data-sys="c2" value="20"></label>
+            </div>
+          </div>
+          <div class="lab-readout" data-sys-readout></div>
+        </div>
+      </div>
+    `;
+
+    const canvas = container.querySelector("[data-sys-canvas]");
+    const readout = container.querySelector("[data-sys-readout]");
+
+    function drawLine(ctx, size, map, a, b, c, color) {
+      const range = 8;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      if (Math.abs(b) > 1e-9) {
+        const y1 = (c - a * (-range)) / b;
+        const y2 = (c - a * range) / b;
+        ctx.moveTo(map.toX(-range), map.toY(y1));
+        ctx.lineTo(map.toX(range), map.toY(y2));
+      } else if (Math.abs(a) > 1e-9) {
+        const x0 = c / a;
+        ctx.moveTo(map.toX(x0), map.toY(-range));
+        ctx.lineTo(map.toX(x0), map.toY(range));
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function render() {
+      const colors = getThemeColors();
+      const size = 380;
+      const ctx = setupHiDPICanvas(canvas, size);
+      const map = drawGrid(ctx, size, 8, colors);
+
+      const { a1, b1, c1, a2, b2, c2 } = state;
+      drawLine(ctx, size, map, a1, b1, c1, colors.u);
+      drawLine(ctx, size, map, a2, b2, c2, colors.v);
+
+      const det = a1 * b2 - a2 * b1;
+      const d1 = c1 * b2 - c2 * b1;
+      const d2 = a1 * c2 - a2 * c1;
+
+      const eq1 = `${fmt(a1)}x ${b1 >= 0 ? "+" : "−"} ${fmt(Math.abs(b1))}y = ${fmt(c1)}`;
+      const eq2 = `${fmt(a2)}x ${b2 >= 0 ? "+" : "−"} ${fmt(Math.abs(b2))}y = ${fmt(c2)}`;
+
+      if (Math.abs(det) > 1e-8) {
+        const ix = d1 / det;
+        const iy = d2 / det;
+        ctx.save();
+        ctx.fillStyle = colors.res;
+        ctx.strokeStyle = colors.bg;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(map.toX(ix), map.toY(iy), 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = "700 12px ui-monospace, Menlo, monospace";
+        ctx.fillStyle = colors.text;
+        const lx = Math.min(size - 90, Math.max(8, map.toX(ix) + 10));
+        const ly = Math.max(18, map.toY(iy) - 10);
+        ctx.fillText(`(${fmt(ix)}, ${fmt(iy)})`, lx, ly);
+        ctx.restore();
+
+        readout.innerHTML = `
+          <div class="ro-status ro-ok">✓ Tek Çözüm — Doğrular kesişiyor!</div>
+          <div class="ro-mono">${eq1}<br>${eq2}</div>
+          <div class="ro-grid">
+            <div><span>Kesişim</span><strong>(${fmt(ix)}, ${fmt(iy)})</strong></div>
+            <div><span>det(A)</span><strong>${fmt(det)} ≠ 0</strong></div>
+            <div><span>rank(A)</span><strong>2</strong></div>
+            <div><span>rank([A|b])</span><strong>2</strong></div>
+          </div>
+        `;
+      } else {
+        const zeroRows = Math.abs(a1) < 1e-8 && Math.abs(b1) < 1e-8 && Math.abs(a2) < 1e-8 && Math.abs(b2) < 1e-8;
+        const consistent = Math.abs(d1) < 1e-8 && Math.abs(d2) < 1e-8 && (!zeroRows || (Math.abs(c1) < 1e-8 && Math.abs(c2) < 1e-8));
+        if (consistent) {
+          readout.innerHTML = `
+            <div class="ro-status ro-warn">∞ Sonsuz Çözüm — Doğrular çakışık!</div>
+            <div class="ro-mono">${eq1}<br>${eq2}</div>
+            <div class="ro-grid">
+              <div><span>Durum</span><strong>Çakışık</strong></div>
+              <div><span>det(A)</span><strong>0</strong></div>
+              <div><span>rank(A)</span><strong>${zeroRows ? 0 : 1}</strong></div>
+              <div><span>rank([A|b])</span><strong>${zeroRows ? 0 : 1}</strong></div>
+            </div>
+          `;
+        } else {
+          readout.innerHTML = `
+            <div class="ro-status ro-err">✕ Çözüm Yok — Doğrular paralel (0 = c)!</div>
+            <div class="ro-mono">${eq1}<br>${eq2}</div>
+            <div class="ro-grid">
+              <div><span>Durum</span><strong>Paralel</strong></div>
+              <div><span>det(A)</span><strong>0</strong></div>
+              <div><span>rank(A)</span><strong>${zeroRows ? 0 : 1}</strong></div>
+              <div><span>rank([A|b])</span><strong>${zeroRows ? 1 : 2}</strong></div>
+            </div>
+          `;
+        }
+      }
+    }
+
+    container.querySelectorAll("[data-sys]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        state[inp.dataset.sys] = parseFloat(inp.value) || 0;
+        container.querySelectorAll("[data-sys-preset]").forEach((b) => b.classList.remove("active"));
+        render();
+      });
+    });
+
+    container.querySelectorAll("[data-sys-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = btn.dataset.sysPreset;
+        if (p === "unique") Object.assign(state, { a1: 1, b1: 2, c1: 8, a2: 3, b2: 4, c2: 20 });
+        if (p === "infinite") Object.assign(state, { a1: 1, b1: 2, c1: 4, a2: 2, b2: 4, c2: 8 });
+        if (p === "none") Object.assign(state, { a1: 1, b1: 1, c1: 2, a2: 1, b2: 1, c2: 5 });
+        Object.keys(state).forEach((k) => {
+          const inp = container.querySelector(`[data-sys="${k}"]`);
+          if (inp) inp.value = state[k];
+        });
+        container.querySelectorAll("[data-sys-preset]").forEach((b) => b.classList.toggle("active", b === btn));
+        render();
+      });
+    });
+
+    render();
+    mountedRerenderers.add(render);
+  }
+
+  /* ========================================================================
+     LAB 9: Adım Adım Gauss-Jordan (RREF) Laboratuvarı (Hafta 12)
+     ======================================================================== */
+  function mountGaussStepperLab(container) {
+    const presets = {
+      ornek1: {
+        name: "Örnek 1 (2×2 Tek Çözüm)",
+        steps: [
+          { op: "Başlangıç: Genişletilmiş matris [A | b]", note: "Sistem: x + 2y = 8, 3x + 4y = 20", m: [["1","2","8"],["3","4","20"]], piv: [0,0], hl: [] },
+          { op: "R₂ ← R₂ − 3R₁", note: "1. pivotun (1) altındaki 3 sayısını sıfırlıyoruz.", m: [["1","2","8"],["0","-2","-4"]], piv: [1,1], hl: [1] },
+          { op: "R₂ ← (−1/2)R₂", note: "2. satırdaki pivotu 1 yapıyoruz (ölçekleme).", m: [["1","2","8"],["0","1","2"]], piv: [1,1], hl: [1] },
+          { op: "R₁ ← R₁ − 2R₂  (RREF ✓)", note: "Pivotun üstündeki 2 sayısını da sıfırladık! Direkt oku: x = 4, y = 2.", m: [["1","0","4"],["0","1","2"]], piv: null, hl: [0] }
+        ]
+      },
+      ornek2: {
+        name: "Örnek 2 (3×3 Tek Çözüm)",
+        steps: [
+          { op: "Başlangıç: Genişletilmiş matris", note: "x+y+z=6, 2x−y+z=3, x+2y−z=2", m: [["1","1","1","6"],["2","-1","1","3"],["1","2","-1","2"]], piv: [0,0], hl: [] },
+          { op: "R₂ ← R₂ − 2R₁  ve  R₃ ← R₃ − R₁", note: "1. sütundaki 2 ve 1 elemanlarını sıfırladık.", m: [["1","1","1","6"],["0","-3","-1","-9"],["0","1","-2","-4"]], piv: [1,1], hl: [1,2] },
+          { op: "R₂ ↔ R₃", note: "Kesirden kaçınmak için pivot = 1 olan satırı 2. sıraya taşıdık!", m: [["1","1","1","6"],["0","1","-2","-4"],["0","-3","-1","-9"]], piv: [1,1], hl: [1,2] },
+          { op: "R₃ ← R₃ + 3R₂", note: "2. pivotun altındaki −3 sıfırlandı.", m: [["1","1","1","6"],["0","1","-2","-4"],["0","0","-7","-21"]], piv: [2,2], hl: [2] },
+          { op: "R₃ ← (−1/7)R₃", note: "3. pivotu 1 yaptık: z = 3 bulundu!", m: [["1","1","1","6"],["0","1","-2","-4"],["0","0","1","3"]], piv: [2,2], hl: [2] },
+          { op: "R₂ ← R₂ + 2R₃  ve  R₁ ← R₁ − R₃", note: "3. pivotun üstü tamamen temizlendi: y = 2.", m: [["1","1","0","3"],["0","1","0","2"],["0","0","1","3"]], piv: [1,1], hl: [0,1] },
+          { op: "R₁ ← R₁ − R₂  (RREF ✓)", note: "Tamamlandı! x = 1, y = 2, z = 3.", m: [["1","0","0","1"],["0","1","0","2"],["0","0","1","3"]], piv: null, hl: [0] }
+        ]
+      },
+      ornek3: {
+        name: "Örnek 3 (Pivot = 0 Takası)",
+        steps: [
+          { op: "Başlangıç: Sol üstte 0 var!", note: "2y+z=5, x+y+z=6, 2x−y+3z=3 → pivot=0 olduğu için satır takası şart!", m: [["0","2","1","5"],["1","1","1","6"],["2","-1","3","3"]], piv: [0,0], hl: [0] },
+          { op: "R₁ ↔ R₂", note: "0 olmayan pivot (1) en üste taşındı!", m: [["1","1","1","6"],["0","2","1","5"],["2","-1","3","3"]], piv: [0,0], hl: [0,1] },
+          { op: "R₃ ← R₃ − 2R₁", note: "1. sütun altı temizlendi.", m: [["1","1","1","6"],["0","2","1","5"],["0","-3","1","-9"]], piv: [1,1], hl: [2] },
+          { op: "R₃ ← R₃ + (3/2)R₂", note: "Üst üçgen form hazır! Geri yerine koyma: (5/2)z = −3/2.", m: [["1","1","1","6"],["0","2","1","5"],["0","0","5/2","-3/2"]], piv: [2,2], hl: [2] },
+          { op: "RREF Tamamlandı ✓", note: "Sonuç: x = 19/5, y = 14/5, z = −3/5 (rank = 3, tek çözüm).", m: [["1","0","0","19/5"],["0","1","0","14/5"],["0","0","1","-3/5"]], piv: null, hl: [0,1,2] }
+        ]
+      },
+      ornek4: {
+        name: "Örnek 4 (Çözüm Yok)",
+        steps: [
+          { op: "Başlangıç: Genişletilmiş matris", note: "x + y = 2, x + y = 5", m: [["1","1","2"],["1","1","5"]], piv: [0,0], hl: [] },
+          { op: "R₂ ← R₂ − R₁  (ÇELİŞKİ!)", note: "Son satır 0 = 3 diyor! rank(A)=1 < rank([A|b])=2 → Çözüm YOK.", m: [["1","1","2"],["0","0","3"]], piv: [1,2], hl: [1] }
+        ]
+      },
+      ornek5: {
+        name: "Örnek 5 (Sonsuz Çözüm)",
+        steps: [
+          { op: "Başlangıç: Genişletilmiş matris", note: "x + 2y = 4, 2x + 4y = 8", m: [["1","2","4"],["2","4","8"]], piv: [0,0], hl: [] },
+          { op: "R₂ ← R₂ − 2R₁  (RREF ✓)", note: "Alt satır 0 = 0! rank(A)=rank([A|b])=1 < 2 → y = t serbest, x = 4 − 2t.", m: [["1","2","4"],["0","0","0"]], piv: [0,0], hl: [1] }
+        ]
+      }
+    };
+
+    let currentKey = "ornek1";
+    let stepIdx = 0;
+
+    container.innerHTML = `
+      <div class="gauss-lab">
+        <div class="lab-preset-row" data-gs-presets></div>
+        <div class="gauss-stage" data-gs-stage></div>
+        <div class="gauss-nav">
+          <button type="button" class="lab-btn" data-gs-prev>← Önceki Adım</button>
+          <span class="gauss-counter" data-gs-counter></span>
+          <button type="button" class="lab-btn primary" data-gs-next>Sonraki Adım →</button>
+        </div>
+      </div>
+    `;
+
+    const presetWrap = container.querySelector("[data-gs-presets]");
+    const stage = container.querySelector("[data-gs-stage]");
+    const counter = container.querySelector("[data-gs-counter]");
+    const prevBtn = container.querySelector("[data-gs-prev]");
+    const nextBtn = container.querySelector("[data-gs-next]");
+
+    Object.keys(presets).forEach((k) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lab-btn" + (k === currentKey ? " active" : "");
+      btn.textContent = presets[k].name;
+      btn.addEventListener("click", () => {
+        currentKey = k;
+        stepIdx = 0;
+        presetWrap.querySelectorAll(".lab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        render();
+      });
+      presetWrap.appendChild(btn);
+    });
+
+    function render() {
+      const p = presets[currentKey];
+      const st = p.steps[stepIdx];
+      const cols = st.m[0].length;
+      const rowsHtml = st.m.map((r, rIdx) => {
+        const isHl = st.hl && st.hl.includes(rIdx);
+        const cells = r.map((val, cIdx) => {
+          const isAug = cIdx === cols - 1;
+          const isPiv = st.piv && st.piv[0] === rIdx && st.piv[1] === cIdx;
+          return `<td class="${isAug ? "aug-col" : ""}${isPiv ? " piv-cell" : ""}">${val}</td>`;
+        }).join("");
+        return `<tr class="${isHl ? "hl-row" : ""}">${cells}</tr>`;
+      }).join("");
+
+      stage.innerHTML = `
+        <div class="gauss-op">${st.op}</div>
+        <div class="gauss-matrix-wrap">
+          <table class="gauss-matrix">${rowsHtml}</table>
+        </div>
+        <p class="gauss-note">${st.note}</p>
+      `;
+
+      counter.textContent = `Adım ${stepIdx + 1} / ${p.steps.length}`;
+      prevBtn.disabled = stepIdx === 0;
+      nextBtn.disabled = stepIdx === p.steps.length - 1;
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (stepIdx > 0) { stepIdx--; render(); }
+    });
+    nextBtn.addEventListener("click", () => {
+      if (stepIdx < presets[currentKey].steps.length - 1) { stepIdx++; render(); }
+    });
+
+    render();
+    mountedRerenderers.add(render);
+  }
+
+  /* ========================================================================
+     LAB 10: 2×2 Determinant, Alan & Ters Matris Laboratuvarı (Hafta 13)
+     ======================================================================== */
+  function mountDetInverseLab(container) {
+    const state = { a: 2, b: 1, c: 1, d: 3 };
+
+    container.innerHTML = `
+      <div class="lab-grid">
+        <div class="lab-canvas-wrap">
+          <canvas class="lab-canvas" data-det-canvas width="380" height="380"></canvas>
+        </div>
+        <div class="lab-controls">
+          <div class="lab-preset-row">
+            <button type="button" class="lab-btn active" data-det-preset="std">Normal (Örnek 6)</button>
+            <button type="button" class="lab-btn" data-det-preset="neg">Negatif Alan (Örnek 1)</button>
+            <button type="button" class="lab-btn" data-det-preset="sing">Tekil det=0 (Örnek 2)</button>
+            <button type="button" class="lab-btn" data-det-preset="id">Birim I</button>
+          </div>
+          <div class="lab-subcard">
+            <div style="font-size:0.84rem;font-weight:700;margin-bottom:8px;">Matris A = [ [a, b], [c, d] ]</div>
+            <div class="lab-sliders-2x2">
+              <label class="mini-field"><span>a</span><input type="number" step="0.5" min="-5" max="5" data-det="a" value="2"></label>
+              <label class="mini-field"><span>b</span><input type="number" step="0.5" min="-5" max="5" data-det="b" value="1"></label>
+              <label class="mini-field"><span>c</span><input type="number" step="0.5" min="-5" max="5" data-det="c" value="1"></label>
+              <label class="mini-field"><span>d</span><input type="number" step="0.5" min="-5" max="5" data-det="d" value="3"></label>
+            </div>
+          </div>
+          <div class="lab-readout" data-det-readout></div>
+        </div>
+      </div>
+    `;
+
+    const canvas = container.querySelector("[data-det-canvas]");
+    const readout = container.querySelector("[data-det-readout]");
+
+    function render() {
+      const colors = getThemeColors();
+      const size = 380;
+      const ctx = setupHiDPICanvas(canvas, size);
+      const map = drawGrid(ctx, size, 6, colors);
+
+      const { a, b, c, d } = state;
+      const det = a * d - b * c;
+      const singular = Math.abs(det) < 1e-8;
+
+      // Unit square reference
+      ctx.save();
+      ctx.strokeStyle = colors.muted;
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(map.toX(0), map.toY(1), map.step, map.step);
+      ctx.restore();
+
+      // Transformed parallelogram (columns v1=(a,c), v2=(b,d))
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(map.toX(0), map.toY(0));
+      ctx.lineTo(map.toX(a), map.toY(c));
+      ctx.lineTo(map.toX(a + b), map.toY(c + d));
+      ctx.lineTo(map.toX(b), map.toY(d));
+      ctx.closePath();
+      if (singular) {
+        ctx.fillStyle = "rgba(220, 38, 38, 0.22)";
+        ctx.strokeStyle = colors.danger;
+      } else if (det > 0) {
+        ctx.fillStyle = colors.dark ? "rgba(45, 212, 191, 0.22)" : "rgba(15, 118, 110, 0.18)";
+        ctx.strokeStyle = colors.u;
+      } else {
+        ctx.fillStyle = "rgba(220, 38, 38, 0.18)";
+        ctx.strokeStyle = colors.danger;
+      }
+      ctx.lineWidth = 2;
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Column arrows
+      drawArrow(ctx, map.toX(0), map.toY(0), map.toX(a), map.toY(c), colors.u, { label: `c₁(${fmt(a)},${fmt(c)})` });
+      drawArrow(ctx, map.toX(0), map.toY(0), map.toX(b), map.toY(d), colors.v, { label: `c₂(${fmt(b)},${fmt(d)})` });
+
+      if (singular) {
+        readout.innerHTML = `
+          <div class="ro-status ro-err">✕ TEKİL (SİNGÜLER) — det(A) = 0, Tersi YOK!</div>
+          <div style="font-size:0.86rem;margin-top:6px;">Alan tamamen <strong>0</strong>'a çöktü! Sütunlar lineer bağımlı olduğu için bu dönüşüm geri alınamaz.</div>
+          <div class="ro-grid" style="margin-top:8px;">
+            <div><span>det(A) = ad − bc</span><strong>${fmt(a)}·${fmt(d)} − ${fmt(b)}·${fmt(c)} = 0</strong></div>
+            <div><span>rank(A)</span><strong>${a === 0 && b === 0 && c === 0 && d === 0 ? 0 : 1} &lt; 2</strong></div>
+          </div>
+        `;
+      } else {
+        const i11 = d / det, i12 = -b / det, i21 = -c / det, i22 = a / det;
+        const orientMsg = det > 0 ? "Yönelim korundu (+)" : "Yönelim tersine döndü / ayna (−)";
+        readout.innerHTML = `
+          <div class="ro-status ${det > 0 ? "ro-ok" : "ro-warn"}">det(A) = ${fmt(det)} — |Alan| = ${fmt(Math.abs(det))} · ${orientMsg}</div>
+          <div class="ro-mono" style="margin-top:8px;">
+            <strong>A⁻¹</strong> = (1 / ${fmt(det)}) · [${fmt(d)}, ${fmt(-b)}; ${fmt(-c)}, ${fmt(a)}]<br>
+            = [ ${fmt(i11)}, ${fmt(i12)} ; ${fmt(i21)}, ${fmt(i22)} ]
+          </div>
+          <div style="font-size:0.82rem;color:var(--text-muted);margin-top:6px;">det(A⁻¹) = 1 / ${fmt(det)} = <strong>${fmt(1 / det)}</strong> · A·A⁻¹ = I ✓</div>
+        `;
+      }
+    }
+
+    container.querySelectorAll("[data-det]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        state[inp.dataset.det] = parseFloat(inp.value) || 0;
+        container.querySelectorAll("[data-det-preset]").forEach((b) => b.classList.remove("active"));
+        render();
+      });
+    });
+
+    container.querySelectorAll("[data-det-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = btn.dataset.detPreset;
+        if (p === "std") Object.assign(state, { a: 2, b: 1, c: 1, d: 3 });
+        if (p === "neg") Object.assign(state, { a: 4, b: 2, c: 3, d: 1 });
+        if (p === "sing") Object.assign(state, { a: 1, b: 2, c: 2, d: 4 });
+        if (p === "id") Object.assign(state, { a: 1, b: 0, c: 0, d: 1 });
+        Object.keys(state).forEach((k) => {
+          const inp = container.querySelector(`[data-det="${k}"]`);
+          if (inp) inp.value = state[k];
+        });
+        container.querySelectorAll("[data-det-preset]").forEach((b) => b.classList.toggle("active", b === btn));
+        render();
+      });
+    });
+
+    render();
+    mountedRerenderers.add(render);
+  }
+
+  /* ========================================================================
      Public Registry
      ======================================================================== */
   const LAB_CATALOG = [
@@ -1372,6 +1791,27 @@
       title: "Canlı Yapay Sinir Ağı Katmanı (y = Wx + b)",
       description: "PDF Örnek 21'deki yapay sinir ağı katmanında ağırlık (W), girdi (x) ve sapma (b) değerlerini değiştirerek nöron çıkışlarını anlık hesaplayın.",
       mount: mountNNLab
+    },
+    {
+      id: "system-geometry-lab",
+      week: 12,
+      title: "2 Bilinmeyenli Lineer Sistem Geometrisi",
+      description: "İki doğrunun kesişmesini (tek çözüm), çakışmasını (sonsuz çözüm) ve paralel kalmasını (çözüm yok) canlı olarak deneyin; rank değerlerini izleyin.",
+      mount: mountSystemGeometryLab
+    },
+    {
+      id: "gauss-stepper-lab",
+      week: 12,
+      title: "Adım Adım Gauss-Jordan (RREF) Laboratuvarı",
+      description: "PDF'teki örnek sistemleri seçip her satır işlemini, pivot değişimini ve RREF'e gidişi adım adım renkli vurgularla izleyin.",
+      mount: mountGaussStepperLab
+    },
+    {
+      id: "det-inverse-lab",
+      week: 13,
+      title: "2×2 Determinant, Alan & Ters Matris Laboratuvarı",
+      description: "Paralelkenarın işaretli alanını (det), yönelim değişimini, tekil matris çökmesini (det=0) ve A⁻¹ hesabını canlı olarak inceleyin.",
+      mount: mountDetInverseLab
     }
   ];
 

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VBA 131 Matematik I — İnteraktif Çalışma Rehberi (Hafta 10 &amp; 11)</title>
-  <meta name="description" content="OSTİM Teknik Üniversitesi VBA 131 Matematik I dersi Hafta 10 (Vektörler) ve Hafta 11 (Matrisler) için interaktif konu anlatımı, canlı görselleştirme laboratuvarları ve 130 çözümlü soru." />
+  <title>VBA 131 Matematik I — İnteraktif Çalışma Rehberi (Hafta 10–13)</title>
+  <meta name="description" content="OSTİM Teknik Üniversitesi VBA 131 Matematik I dersi Hafta 10 (Vektörler), Hafta 11 (Matrisler), Hafta 12 (Lineer Sistemler & Eliminasyon) ve Hafta 13 (Ters Matris & Determinant) için interaktif konu anlatımı, 10 canlı laboratuvar ve 219 çözümlü soru." />
 
   <!-- KaTeX (Graceful fallback if offline) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
@@ -41,7 +41,7 @@
           </div>
           <div class="brand-text">
             <div class="brand-course">VBA 131 · Matematik I</div>
-            <div class="brand-sub">Hafta 10 &amp; 11 Çalışma Rehberi</div>
+            <div class="brand-sub">Hafta 10–13 Tam Rehber</div>
           </div>
         </div>
         <button id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Menüyü kapat">✕</button>
@@ -58,11 +58,11 @@
         </div>
         <div class="progress-stats">
           <div class="pstat">
-            <span class="pstat-val" id="stat-sections">0/8</span>
+            <span class="pstat-val" id="stat-sections">0/16</span>
             <span class="pstat-lbl">Bölüm</span>
           </div>
           <div class="pstat">
-            <span class="pstat-val" id="stat-questions">0/0</span>
+            <span class="pstat-val" id="stat-questions">0/219</span>
             <span class="pstat-lbl">Soru</span>
           </div>
           <div class="pstat">
@@ -92,13 +92,31 @@
           <div class="nav-sublist" id="sublist-hafta11"></div>
         </div>
 
+        <div class="nav-group">
+          <button class="nav-tab" data-view="hafta12" id="nav-hafta12">
+            <span class="nav-icon">🪜</span>
+            <span class="nav-label">Hafta 12: Eliminasyon</span>
+            <span class="nav-pill" id="pill-h12">0/4</span>
+          </button>
+          <div class="nav-sublist" id="sublist-hafta12"></div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-tab" data-view="hafta13" id="nav-hafta13">
+            <span class="nav-icon">🔁</span>
+            <span class="nav-label">Hafta 13: Ters &amp; Det</span>
+            <span class="nav-pill" id="pill-h13">0/4</span>
+          </button>
+          <div class="nav-sublist" id="sublist-hafta13"></div>
+        </div>
+
         <div class="nav-divider"></div>
 
         <div class="nav-group">
           <button class="nav-tab" data-view="sorular" id="nav-sorular">
             <span class="nav-icon">📝</span>
             <span class="nav-label">Tüm Çözümlü Sorular</span>
-            <span class="nav-pill" id="pill-sorular">130</span>
+            <span class="nav-pill" id="pill-sorular">219</span>
           </button>
         </div>
 
@@ -106,21 +124,28 @@
           <button class="nav-tab" data-view="labs" id="nav-labs">
             <span class="nav-icon">🔬</span>
             <span class="nav-label">İnteraktif Laboratuvarlar</span>
-            <span class="nav-pill">7</span>
+            <span class="nav-pill" id="pill-labs">10</span>
           </button>
         </div>
       </nav>
 
       <!-- Sidebar Footer Controls -->
       <div class="sidebar-footer">
-        <button id="theme-toggle-btn" class="sidebar-action-btn" type="button">
-          <span class="theme-icon">🌙</span>
-          <span id="theme-toggle-text">Karanlık Tema</span>
-        </button>
-        <button id="reset-progress-btn" class="sidebar-action-btn subtle-danger" type="button" title="İlerlemeyi sıfırla">
-          <span>↺</span>
-          <span>Sıfırla</span>
-        </button>
+        <div class="font-size-bar" aria-label="Yazı boyutu">
+          <button id="font-dec-btn" class="font-btn" type="button" title="Yazıyı küçült">A−</button>
+          <span id="font-size-label" class="font-lbl">100%</span>
+          <button id="font-inc-btn" class="font-btn" type="button" title="Yazıyı büyüt">A+</button>
+        </div>
+        <div class="footer-btn-row">
+          <button id="theme-toggle-btn" class="sidebar-action-btn" type="button">
+            <span class="theme-icon">🌙</span>
+            <span id="theme-toggle-text">Karanlık Tema</span>
+          </button>
+          <button id="reset-progress-btn" class="sidebar-action-btn subtle-danger" type="button" title="İlerlemeyi sıfırla">
+            <span>↺</span>
+            <span>Sıfırla</span>
+          </button>
+        </div>
       </div>
     </aside>
 
@@ -146,6 +171,10 @@
   <script src="data/hafta10_sorular.js"></script>
   <script src="data/hafta11_konu.js"></script>
   <script src="data/hafta11_sorular.js"></script>
+  <script src="data/hafta12_konu.js"></script>
+  <script src="data/hafta12_sorular.js"></script>
+  <script src="data/hafta13_konu.js"></script>
+  <script src="data/hafta13_sorular.js"></script>
 
   <!-- Visuals & Application Logic -->
   <script src="visuals.js"></script>

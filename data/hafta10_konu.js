@@ -21,6 +21,11 @@ window.VBA131_DATA.hafta10Konu = {
         "Vektör nedir, neden lineer cebir öğreniyoruz? Vektör toplama, skalerle çarpma, norm (uzunluk), birim vektör, mesafe, iç çarpım, açı ve diklik (ortogonallik) kavramlarını sezgisel örneklerle öğreniyoruz.",
       blocks: [
         {
+          type: "eli5",
+          title: "En Basit Haliyle (5 Yaşındaki Biri İçin): Hazine Haritasındaki Ok!",
+          content: "Bir hazine haritasına bakıyorsun: **\"3 adım sağa git, 2 adım yukarı çık!\"** İşte bu tek bir tarif **vektördür**!\n• **Toplama:** İki tarifi art arda yürü!\n• **Skaler çarpım:** Aynı tarifi 2 kat uzun yap (eksi ise arkana dönüp yürü!).\n• **Norm:** Başlangıçtan hazineye kuş uçuşu kaç adım var?\n• **İç çarpım:** İki arkadaşın yürüdüğü oklar ne kadar aynı tarafa bakıyor? $0$ çıkarsa **tam dik ($90^\\circ$) köşe** yapıyorlar!"
+        },
+        {
           type: "story",
           title: "Neden Lineer Cebir Öğreniyoruz?",
           content:
@@ -204,6 +209,11 @@ window.VBA131_DATA.hafta10Konu = {
         "Eldeki vektörleri farklı sayılarla çarpıp toplayarak yeni vektörler üretmeyi (lineer kombinasyon) ve bu şekilde ulaşılabilen tüm noktaların kümesini (Span / Germe) geometrik olarak keşfediyoruz.",
       blocks: [
         {
+          type: "eli5",
+          title: "En Basit Haliyle (5 Yaşındaki Biri İçin): Elindeki Oklarla Nereye Ulaşabilirsin?",
+          content: "Sadece **doğu** ve **kuzey** yönünde yürüyebildiğini düşün. \"3 adım doğuya + 2 adım kuzeye\" yürümek bir **lineer kombinasyondur**! Peki yürüyerek **haritanın nerelerine** ulaşabilirsin? İşte ulaşabildiğin tüm yerlerin kümesine **Span (germe)** denir!\n• Sadece ileri–geri gidebiliyorsan (1 ok) → **tek bir çizgide** kalırsın.\n• Hem sağa–sola hem ileri–geri (paralel olmayan 2 ok) → **tüm odayı (düzlemi)** gezersin!"
+        },
+        {
           type: "story",
           title: "Yemek Tarifi ve Renk Karıştırma Benzetmesi",
           content:
@@ -324,6 +334,11 @@ window.VBA131_DATA.hafta10Konu = {
       summary:
         "Sayıların dikdörtgen tabloları olan matrisleri, boyut kuralını ($m \\times n$), özel matris türlerini, matris işlemlerini ve transpoz (devrik) matrisin 4 altın özelliğini öğreniyoruz.",
       blocks: [
+        {
+          type: "eli5",
+          title: "En Basit Haliyle (5 Yaşındaki Biri İçin): Düzenli Yumurta Kutusu!",
+          content: "Bir **matris**, sayıların düzenli raflara (satırlara ve sütunlara) konduğu bir **yumurta kutusu veya Excel tablosudur**!\n• Yatay sıralar **satır**, dikey sıralar **sütun**dur. Önce satır, sonra sütun söylenir ($2 \\times 3$ = 2 satır, 3 sütun).\n• **Birim matris ($I$):** Normal sayılardaki **1** gibidir — çarpsan da değişmez.\n• **Transpoz ($A^T$):** Kutuyu yan çevirmektir — yatay satırlar dikey sütun olur!"
+        },
         {
           type: "story",
           title: "Excel Tablosundan Matrise",
@@ -494,6 +509,11 @@ window.VBA131_DATA.hafta10Konu = {
       summary:
         "Gerçek dünya verilerinin matris olarak nasıl saklandığını; görüntü işleme, doğal dil işleme, tavsiye sistemleri ve makine öğrenmesindeki matris modellerini keşfediyoruz.",
       blocks: [
+        {
+          type: "eli5",
+          title: "En Basit Haliyle (5 Yaşındaki Biri İçin): Fotoğraf da Bir Sayı Tablosudur!",
+          content: "Telefondaki siyah–beyaz bir fotoğrafı büyüteçle çok yaklaştırırsan minik kareler (pikseller) görürsün. Her karede **0 (simsiyah)** ile **255 (bembeyaz)** arasında tek bir sayı yazar! Yani kedi fotoğrafı da, Netflix'teki film puan tablosu da, yapay zekâya verdiğin müşteri tablosu da aslında kocaman bir **matristir**."
+        },
         {
           type: "story",
           title: "Her Veri Seti Aslında Bir Matristir",
@@ -715,5 +735,22 @@ window.VBA131_DATA.hafta10Konu = {
       formula: "$A^T = A \\; (\\text{Simetrik}), \\qquad AI = IA = A \\; (\\text{Birim } I_n)$",
       note: "Her ikisi de kare ($n \\times n$) matristir."
     }
+  ],
+  resources: [
+  "Strang, G. (2016). Introduction to Linear Algebra, 5th ed. Wellesley-Cambridge Press — Bölüm 1.1: Vektörler ve Lineer Kombinasyonlar (s. 1–10)",
+  "Strang, G. (2016) — Bölüm 1.2: İç Çarpım ve Uzunluk (s. 11–20)",
+  "Strang, G. (2016) — Bölüm 1.3: Matrisler ve İşlemler (s. 21–35)",
+  "Hass, J., Heil, C., Weir, M. D. (2018). Thomas' Calculus, 14th ed. Pearson — Bölüm 12.1–12.3: Vektörler ve Uzay Geometrisi"
+],
+  nextWeek: {
+  "title": "Hafta 11: Matris Çarpımı ve Lineer Sistemler",
+  "bullets": [
+    "Matris çarpımı ($satır \\times sütun$)",
+    "Matris çarpımının özellikleri",
+    "Birim matrisin rolü",
+    "$Ax = b$ gösterimi",
+    "Lineer denklem sistemleri",
+    "Gauss eliminasyonuna hazırlık"
   ]
+}
 };

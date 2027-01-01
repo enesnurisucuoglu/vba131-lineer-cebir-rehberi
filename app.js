@@ -7,6 +7,8 @@
   const STORAGE_KEY = "vba131_study_state_v1";
   const PAGE_SIZE = 30;
 
+  const FONT_STEPS = [90, 100, 110, 120, 130];
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -14,6 +16,7 @@
         const parsed = JSON.parse(raw);
         return {
           theme: parsed.theme === "dark" ? "dark" : "light",
+          fontScale: FONT_STEPS.includes(parsed.fontScale) ? parsed.fontScale : 100,
           readSections: parsed.readSections || {},
           masteredQuestions: parsed.masteredQuestions || {},
           quizAnswers: parsed.quizAnswers || {}
@@ -22,10 +25,20 @@
     } catch (_) { /* ignore storage errors */ }
     return {
       theme: "light",
+      fontScale: 100,
       readSections: {},
       masteredQuestions: {},
       quizAnswers: {}
     };
+  }
+
+  function applyFontScale(scale) {
+    state.fontScale = scale;
+    const basePx = (16.5 * scale) / 100;
+    document.documentElement.style.fontSize = `${basePx}px`;
+    const lbl = document.getElementById("font-size-label");
+    if (lbl) lbl.textContent = `${scale}%`;
+    saveState();
   }
 
   function saveState() {
@@ -54,10 +67,14 @@
     const d = window.VBA131_DATA || {};
     const h10Konu = d.hafta10Konu || null;
     const h11Konu = d.hafta11Konu || null;
+    const h12Konu = d.hafta12Konu || null;
+    const h13Konu = d.hafta13Konu || null;
     const h10Sorular = Array.isArray(d.hafta10Sorular) ? d.hafta10Sorular : [];
     const h11Sorular = Array.isArray(d.hafta11Sorular) ? d.hafta11Sorular : [];
-    const allSorular = h10Sorular.concat(h11Sorular);
-    return { h10Konu, h11Konu, h10Sorular, h11Sorular, allSorular };
+    const h12Sorular = Array.isArray(d.hafta12Sorular) ? d.hafta12Sorular : [];
+    const h13Sorular = Array.isArray(d.hafta13Sorular) ? d.hafta13Sorular : [];
+    const allSorular = h10Sorular.concat(h11Sorular, h12Sorular, h13Sorular);
+    return { h10Konu, h11Konu, h12Konu, h13Konu, h10Sorular, h11Sorular, h12Sorular, h13Sorular, allSorular };
   }
 
   function escapeHtml(str) {
@@ -71,9 +88,11 @@
 
   function formatRichText(str) {
     if (!str) return "";
-    // Preserve KaTeX delimiters while escaping HTML and supporting **bold** and line breaks
+    // Preserve KaTeX delimiters while escaping HTML and supporting **bold**, *italic*, `code` and line breaks
     let safe = escapeHtml(str);
+    safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
     safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    safe = safe.replace(/(^|[^\*])\*([^\*\n]+?)\*(?!\*)/g, "$1<em>$2</em>");
     safe = safe.replace(/\n/g, "<br>");
     return safe;
   }
@@ -130,7 +149,7 @@
      ------------------------------------------------------------------------ */
   function getAllQuizzes(data) {
     const quizzes = [];
-    [data.h10Konu, data.h11Konu].forEach((wk) => {
+    [data.h10Konu, data.h11Konu, data.h12Konu, data.h13Konu].forEach((wk) => {
       if (!wk || !Array.isArray(wk.sections)) return;
       wk.sections.forEach((sec) => {
         if (Array.isArray(sec.quiz)) {
@@ -145,12 +164,16 @@
     const data = getData();
     const h10Secs = (data.h10Konu && data.h10Konu.sections) || [];
     const h11Secs = (data.h11Konu && data.h11Konu.sections) || [];
-    const allSecs = h10Secs.concat(h11Secs);
+    const h12Secs = (data.h12Konu && data.h12Konu.sections) || [];
+    const h13Secs = (data.h13Konu && data.h13Konu.sections) || [];
+    const allSecs = h10Secs.concat(h11Secs, h12Secs, h13Secs);
 
     const h10Read = h10Secs.filter((s) => state.readSections[s.id]).length;
     const h11Read = h11Secs.filter((s) => state.readSections[s.id]).length;
+    const h12Read = h12Secs.filter((s) => state.readSections[s.id]).length;
+    const h13Read = h13Secs.filter((s) => state.readSections[s.id]).length;
     const totalSecs = allSecs.length;
-    const readCount = h10Read + h11Read;
+    const readCount = h10Read + h11Read + h12Read + h13Read;
 
     const totalQ = data.allSorular.length;
     const masteredCount = data.allSorular.filter((q) => state.masteredQuestions[q.id]).length;
@@ -184,12 +207,14 @@
     if (statQ) statQ.textContent = `${masteredCount}/${totalQ}`;
     if (statQuiz) statQuiz.textContent = `${correctQuiz}/${totalQuiz}`;
 
-    const pillH10 = document.getElementById("pill-h10");
-    const pillH11 = document.getElementById("pill-h11");
-    const pillSorular = document.getElementById("pill-sorular");
-    if (pillH10) pillH10.textContent = `${h10Read}/${h10Secs.length}`;
-    if (pillH11) pillH11.textContent = `${h11Read}/${h11Secs.length}`;
-    if (pillSorular) pillSorular.textContent = String(totalQ || 130);
+    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setText("pill-h10", `${h10Read}/${h10Secs.length}`);
+    setText("pill-h11", `${h11Read}/${h11Secs.length}`);
+    setText("pill-h12", `${h12Read}/${h12Secs.length}`);
+    setText("pill-h13", `${h13Read}/${h13Secs.length}`);
+    setText("pill-sorular", String(totalQ));
+    const labCount = (window.VBA131_VISUALS && window.VBA131_VISUALS.catalog && window.VBA131_VISUALS.catalog.length) || 10;
+    setText("pill-labs", String(labCount));
 
     buildSublists(data);
   }
@@ -197,6 +222,8 @@
   function buildSublists(data) {
     renderSublist("sublist-hafta10", "hafta10", data.h10Konu);
     renderSublist("sublist-hafta11", "hafta11", data.h11Konu);
+    renderSublist("sublist-hafta12", "hafta12", data.h12Konu);
+    renderSublist("sublist-hafta13", "hafta13", data.h13Konu);
   }
 
   function renderSublist(containerId, viewName, weekData) {
@@ -256,6 +283,132 @@
   /* ------------------------------------------------------------------------
      Week Lesson View Renderer (Hafta 10 & Hafta 11)
      ------------------------------------------------------------------------ */
+  function renderDiagramSVG(diagramId) {
+    if (diagramId === "sarrus-rule") {
+      return `
+        <svg viewBox="0 0 460 190" class="concept-svg" role="img" aria-label="Sarrus kuralı şeması">
+          <defs>
+            <marker id="arrPos" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <polygon points="0 0, 7 3.5, 0 7" fill="#0f766e"/>
+            </marker>
+            <marker id="arrNeg" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <polygon points="0 0, 7 3.5, 0 7" fill="#dc2626"/>
+            </marker>
+          </defs>
+          <!-- Matrix divider for copied columns -->
+          <line x1="252" y1="22" x2="252" y2="152" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="5 4" stroke-width="1.5"/>
+          <!-- Positive diagonals -->
+          <line x1="88" y1="36" x2="220" y2="138" stroke="#0f766e" stroke-width="2.5" stroke-opacity="0.8" marker-end="url(#arrPos)"/>
+          <line x1="158" y1="36" x2="290" y2="138" stroke="#0f766e" stroke-width="2.5" stroke-opacity="0.8" marker-end="url(#arrPos)"/>
+          <line x1="228" y1="36" x2="360" y2="138" stroke="#0f766e" stroke-width="2.5" stroke-opacity="0.8" marker-end="url(#arrPos)"/>
+          <!-- Negative diagonals -->
+          <line x1="220" y1="36" x2="88" y2="138" stroke="#dc2626" stroke-width="2.2" stroke-opacity="0.72" marker-end="url(#arrNeg)"/>
+          <line x1="290" y1="36" x2="158" y2="138" stroke="#dc2626" stroke-width="2.2" stroke-opacity="0.72" marker-end="url(#arrNeg)"/>
+          <line x1="360" y1="36" x2="228" y2="138" stroke="#dc2626" stroke-width="2.2" stroke-opacity="0.72" marker-end="url(#arrNeg)"/>
+          <!-- Letters -->
+          <g font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="700" text-anchor="middle" fill="currentColor">
+            <text x="82" y="42">a</text><text x="152" y="42">b</text><text x="222" y="42">c</text><text x="292" y="42" opacity="0.58">a</text><text x="362" y="42" opacity="0.58">b</text>
+            <text x="82" y="92">d</text><text x="152" y="92">e</text><text x="222" y="92">f</text><text x="292" y="92" opacity="0.58">d</text><text x="362" y="92" opacity="0.58">e</text>
+            <text x="82" y="142">g</text><text x="152" y="142">h</text><text x="222" y="142">i</text><text x="292" y="142" opacity="0.58">g</text><text x="362" y="142" opacity="0.58">h</text>
+          </g>
+          <!-- Legend -->
+          <text x="150" y="176" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">+ (aei + bfg + cdh)</text>
+          <text x="322" y="176" text-anchor="middle" font-size="12.5" font-weight="700" fill="#dc2626">− (ceg + bdi + afh)</text>
+        </svg>
+      `;
+    }
+    if (diagramId === "h12-concept-map") {
+      return `
+        <svg viewBox="0 0 640 225" class="concept-svg" role="img" aria-label="Hafta 12 Kavram Haritası">
+          <defs>
+            <marker id="cmArr12" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="currentColor" opacity="0.6"/>
+            </marker>
+          </defs>
+          <!-- Edges -->
+          <g stroke="currentColor" stroke-opacity="0.55" stroke-width="2" fill="none" marker-end="url(#cmArr12)">
+            <line x1="168" y1="45" x2="232" y2="45"/>
+            <line x1="388" y1="45" x2="452" y2="45"/>
+            <line x1="286" y1="68" x2="180" y2="108"/>
+            <line x1="510" y1="68" x2="510" y2="100"/>
+            <line x1="210" y1="125" x2="262" y2="125"/>
+            <line x1="378" y1="125" x2="430" y2="125"/>
+            <line x1="320" y1="148" x2="320" y2="173"/>
+          </g>
+          <!-- Nodes -->
+          <g font-size="13.5" font-weight="700" text-anchor="middle">
+            <rect x="28" y="22" width="140" height="46" rx="12" fill="rgba(2,132,199,0.16)" stroke="#0284c7" stroke-width="1.6"/>
+            <text x="98" y="50" fill="currentColor">Lineer Sistem</text>
+
+            <rect x="238" y="22" width="150" height="46" rx="12" fill="rgba(217,119,6,0.16)" stroke="#d97706" stroke-width="1.6"/>
+            <text x="313" y="50" fill="currentColor">Gauss Elimin.</text>
+
+            <rect x="458" y="22" width="110" height="46" rx="12" fill="rgba(220,38,38,0.14)" stroke="#dc2626" stroke-width="1.6"/>
+            <text x="513" y="50" fill="currentColor">RREF</text>
+
+            <rect x="108" y="102" width="102" height="46" rx="12" fill="rgba(5,150,105,0.16)" stroke="#059669" stroke-width="1.6"/>
+            <text x="159" y="130" fill="currentColor">Pivot</text>
+
+            <rect x="268" y="102" width="110" height="46" rx="12" fill="rgba(124,58,237,0.16)" stroke="#7c3aed" stroke-width="1.6"/>
+            <text x="323" y="130" fill="currentColor">Rank</text>
+
+            <rect x="436" y="102" width="154" height="46" rx="12" fill="rgba(15,118,110,0.16)" stroke="#0f766e" stroke-width="1.6"/>
+            <text x="513" y="130" fill="currentColor">Çözüm Durumu</text>
+
+            <rect x="220" y="176" width="206" height="40" rx="12" fill="rgba(217,119,6,0.14)" stroke="#d97706" stroke-width="1.6"/>
+            <text x="323" y="201" fill="currentColor">Lineer Bağımsızlık</text>
+          </g>
+        </svg>
+      `;
+    }
+    if (diagramId === "h13-concept-map") {
+      return `
+        <svg viewBox="0 0 640 220" class="concept-svg" role="img" aria-label="Hafta 13 Kavram Haritası">
+          <defs>
+            <marker id="cmArr13" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="currentColor" opacity="0.6"/>
+            </marker>
+          </defs>
+          <g stroke="currentColor" stroke-opacity="0.55" stroke-width="2" fill="none" marker-end="url(#cmArr13)">
+            <line x1="162" y1="45" x2="232" y2="45"/>
+            <line x1="382" y1="45" x2="452" y2="45"/>
+            <line x1="524" y1="68" x2="524" y2="98"/>
+            <line x1="274" y1="68" x2="152" y2="105"/>
+            <line x1="286" y1="68" x2="152" y2="170"/>
+            <line x1="194" y1="120" x2="246" y2="120"/>
+            <line x1="194" y1="184" x2="246" y2="184"/>
+          </g>
+          <g font-size="13.5" font-weight="700" text-anchor="middle">
+            <rect x="30" y="22" width="132" height="46" rx="12" fill="rgba(2,132,199,0.16)" stroke="#0284c7" stroke-width="1.6"/>
+            <text x="96" y="50" fill="currentColor">Kare Matris</text>
+
+            <rect x="238" y="22" width="144" height="46" rx="12" fill="rgba(217,119,6,0.16)" stroke="#d97706" stroke-width="1.6"/>
+            <text x="310" y="50" fill="currentColor">Determinant</text>
+
+            <rect x="458" y="22" width="136" height="46" rx="12" fill="rgba(220,38,38,0.14)" stroke="#dc2626" stroke-width="1.6"/>
+            <text x="526" y="50" fill="currentColor">Ters Matris</text>
+
+            <rect x="450" y="102" width="154" height="46" rx="12" fill="rgba(15,118,110,0.16)" stroke="#0f766e" stroke-width="1.6"/>
+            <text x="527" y="130" fill="currentColor">Sistem Çözümü</text>
+
+            <rect x="74" y="98" width="120" height="42" rx="12" fill="rgba(5,150,105,0.16)" stroke="#059669" stroke-width="1.6"/>
+            <text x="134" y="124" fill="currentColor">det ≠ 0</text>
+
+            <rect x="252" y="98" width="148" height="42" rx="12" fill="rgba(124,58,237,0.16)" stroke="#7c3aed" stroke-width="1.6"/>
+            <text x="326" y="124" fill="currentColor">Terslenebilir</text>
+
+            <rect x="74" y="162" width="120" height="42" rx="12" fill="rgba(217,119,6,0.16)" stroke="#d97706" stroke-width="1.6"/>
+            <text x="134" y="188" fill="currentColor">det = 0</text>
+
+            <rect x="252" y="162" width="110" height="42" rx="12" fill="rgba(220,38,38,0.15)" stroke="#dc2626" stroke-width="1.6"/>
+            <text x="307" y="188" fill="currentColor">Tekil</text>
+          </g>
+        </svg>
+      `;
+    }
+    return "";
+  }
+
   function renderBlockHTML(block, idx) {
     const type = block.type || "concept";
     const bodyText = block.content || block.text || block.body || block.description || "";
@@ -264,6 +417,27 @@
     const bulletsHtml = bullets
       ? `<ul>${bullets.map((b) => `<li>${formatRichText(b)}</li>`).join("")}</ul>`
       : "";
+
+    if (type === "eli5") {
+      return `
+        <div class="block block-eli5">
+          <div class="eli5-badge">🐣 Sıfırdan &amp; Çok Basit</div>
+          ${block.title ? `<h4 class="block-title">${formatRichText(block.title)}</h4>` : ""}
+          ${bodyText ? `<p>${formatRichText(bodyText)}</p>` : ""}
+          ${bulletsHtml}
+        </div>
+      `;
+    }
+
+    if (type === "diagram") {
+      return `
+        <div class="block block-diagram">
+          ${block.title ? `<h4 class="block-title">🗺️ ${formatRichText(block.title)}</h4>` : ""}
+          ${block.description ? `<p class="diagram-desc">${formatRichText(block.description)}</p>` : ""}
+          <div class="diagram-wrap">${renderDiagramSVG(block.diagramId)}</div>
+        </div>
+      `;
+    }
 
     if (type === "story") {
       return `
@@ -519,7 +693,53 @@
       `;
     }
 
+    if (Array.isArray(weekData.resources) && weekData.resources.length) {
+      html += `
+        <article class="lesson-section" id="resources-${weekKey}">
+          <header class="section-header">
+            <div class="section-title-wrap">
+              <div class="section-num" style="background:var(--info-soft); color:var(--info);">📚</div>
+              <div>
+                <h2>Ek Kaynaklar ve Okumalar</h2>
+                <p class="section-summary">Ders kitabındaki ilgili bölümler ve sayfa aralıkları.</p>
+              </div>
+            </div>
+          </header>
+          <ul class="resource-list">
+            ${weekData.resources.map((r) => `<li>${formatRichText(r)}</li>`).join("")}
+          </ul>
+          ${weekData.nextWeek ? `
+            <div class="next-week-box">
+              <strong>➡️ ${formatRichText(weekData.nextWeek.title)}</strong>
+              <ul>${(weekData.nextWeek.bullets || []).map((b) => `<li>${formatRichText(b)}</li>`).join("")}</ul>
+            </div>
+          ` : ""}
+        </article>
+      `;
+    }
+
+    const weekOrder = [
+      { key: "hafta10", label: "Hafta 10: Vektörler" },
+      { key: "hafta11", label: "Hafta 11: Matrisler" },
+      { key: "hafta12", label: "Hafta 12: Eliminasyon" },
+      { key: "hafta13", label: "Hafta 13: Ters & Det" }
+    ];
+    const wIdx = weekOrder.findIndex((w) => w.key === weekKey);
+    const prevW = wIdx > 0 ? weekOrder[wIdx - 1] : null;
+    const nextW = wIdx >= 0 && wIdx < weekOrder.length - 1 ? weekOrder[wIdx + 1] : null;
+    html += `
+      <nav class="week-pager" aria-label="Haftalar arası geçiş">
+        ${prevW ? `<button type="button" class="pager-btn" data-go-view="${prevW.key}"><span>← Önceki Hafta</span><strong>${prevW.label}</strong></button>` : `<div></div>`}
+        <button type="button" class="pager-btn center" data-go-view="sorular"><span>📝 Soru Bankası</span><strong>Tüm Çözümlü Sorular</strong></button>
+        ${nextW ? `<button type="button" class="pager-btn right" data-go-view="${nextW.key}"><span>Sonraki Hafta →</span><strong>${nextW.label}</strong></button>` : `<button type="button" class="pager-btn right" data-go-view="labs"><span>🔬 Pratik Yap →</span><strong>İnteraktif Laboratuvarlar</strong></button>`}
+      </nav>
+    `;
+
     root.innerHTML = html;
+
+    root.querySelectorAll("[data-go-view]").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.goView));
+    });
 
     // Mount interactive visuals embedded in sections
     if (window.VBA131_VISUALS) {
@@ -719,6 +939,8 @@
             <button type="button" class="filter-pill${qFilter.week === "all" ? " active" : ""}" data-f-week="all">Tümü</button>
             <button type="button" class="filter-pill${qFilter.week === "10" ? " active" : ""}" data-f-week="10">Hafta 10</button>
             <button type="button" class="filter-pill${qFilter.week === "11" ? " active" : ""}" data-f-week="11">Hafta 11</button>
+            <button type="button" class="filter-pill${qFilter.week === "12" ? " active" : ""}" data-f-week="12">Hafta 12</button>
+            <button type="button" class="filter-pill${qFilter.week === "13" ? " active" : ""}" data-f-week="13">Hafta 13</button>
           </div>
           <div style="width:1px; height:22px; background:var(--border);"></div>
           <div class="pill-group" role="group" aria-label="Kategori filtresi">
@@ -900,8 +1122,8 @@
     root.innerHTML = `
       <section class="week-hero" style="padding:24px 28px; margin-bottom:20px;">
         <div class="hero-eyebrow">Görerek ve Deneyerek Öğren</div>
-        <h1>7 İnteraktif Lineer Cebir Laboratuvarı</h1>
-        <p class="hero-subtitle" style="margin-bottom:0;">Vektörler, span, transpoz, piksel matrisleri, adım adım matris çarpımı, 2B dönüşümler ve yapay sinir ağı katmanını canlı olarak kurcala.</p>
+        <h1>${catalog.length} İnteraktif Lineer Cebir Laboratuvarı</h1>
+        <p class="hero-subtitle" style="margin-bottom:0;">Vektörler, span, transpoz, piksel matrisi, matris çarpımı, 2B dönüşüm, sinir ağı, lineer sistem geometrisi, adım adım Gauss-Jordan (RREF) ve 2×2 determinant/ters matris laboratuvarlarını canlı kurcala.</p>
       </section>
       <div class="labs-jump-bar">${jumpPills}</div>
       ${cardsHtml}
@@ -931,6 +1153,10 @@
       renderWeekView(root, "hafta10", data.h10Konu);
     } else if (viewName === "hafta11") {
       renderWeekView(root, "hafta11", data.h11Konu);
+    } else if (viewName === "hafta12") {
+      renderWeekView(root, "hafta12", data.h12Konu);
+    } else if (viewName === "hafta13") {
+      renderWeekView(root, "hafta13", data.h13Konu);
     } else if (viewName === "sorular") {
       renderQuestionsView(root);
     } else if (viewName === "labs") {
@@ -958,7 +1184,24 @@
      ------------------------------------------------------------------------ */
   function init() {
     applyTheme(state.theme);
+    applyFontScale(state.fontScale);
     updateProgressUI();
+
+    // Font size controls
+    const fontDec = document.getElementById("font-dec-btn");
+    const fontInc = document.getElementById("font-inc-btn");
+    if (fontDec) {
+      fontDec.addEventListener("click", () => {
+        const idx = FONT_STEPS.indexOf(state.fontScale);
+        if (idx > 0) applyFontScale(FONT_STEPS[idx - 1]);
+      });
+    }
+    if (fontInc) {
+      fontInc.addEventListener("click", () => {
+        const idx = FONT_STEPS.indexOf(state.fontScale);
+        if (idx >= 0 && idx < FONT_STEPS.length - 1) applyFontScale(FONT_STEPS[idx + 1]);
+      });
+    }
 
     // Sidebar tab buttons
     document.querySelectorAll(".nav-tab").forEach((tab) => {

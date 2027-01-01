@@ -22,6 +22,11 @@ window.VBA131_DATA.hafta11Konu = {
         "İki matris ne zaman çarpılabilir, nasıl çarpılır ve bu işlemin 3 farklı anlamı nedir?",
       blocks: [
         {
+          type: "eli5",
+          title: "En Basit Haliyle (5 Yaşındaki Biri İçin): Alışveriş Fişi Çarpmak!",
+          content: "Bir fırında 1 ekmek 10 TL, 1 simit 15 TL. Sen **2 ekmek ve 3 simit** alırsan hesabı nasıl yaparsın? $(2 \\times 10) + (3 \\times 15) = 65$ TL!\nİşte **Matris Çarpımı**, yüzlerce müşterinin fişini tek seferde hesaplamaktır: **soldaki satır** ile **sağdaki sütunu** eşleştirip çarpıp toplarsın. Ama unutma: yan yana gelen iki kutunun **iç sayıları eşit** olmalıdır ($(m \\times n) \\cdot (n \\times p)$)!"
+        },
+        {
           type: "story",
           title: "Kafede Sipariş ve Maliyet Hesabı",
           content:
@@ -169,6 +174,11 @@ window.VBA131_DATA.hafta11Konu = {
         "Sayılarla alışık olduğumuz hangi kurallar matrislerde hâlâ geçerli, hangileri tamamen bozuluyor?",
       blocks: [
         {
+          type: "eli5",
+          title: "En Basit Haliyle (5 Yaşındaki Biri İçin): Önce Çorap Sonra Ayakkabı!",
+          content: "Normal sayılarda $2 \\times 3 = 3 \\times 2$ aynıdır. Ama **matrislerde sıra ÇOK ÖNEMLİDİR ($AB \\neq BA$)!** Sabah **önce çorap, sonra ayakkabı** giymekle **önce ayakkabı, sonra çorap** giymek hiç aynı şey değildir!\nÜstelik iki sıfırdan farklı matris çarpıldığında **sıfır matrisi** çıkabilir — sayılarda olmayan sihirli bir sürpriz!"
+        },
+        {
           type: "story",
           title: "Çorap ve Ayakkabı Giymek: Sıra Neden Her Şeydir?",
           content:
@@ -297,6 +307,11 @@ window.VBA131_DATA.hafta11Konu = {
         "Denklem sistemlerini kompakt $Ax = b$ formuna sıkıştırmak, sütun uzayı yorumu ve 2B döndürme matrisi.",
       blocks: [
         {
+          type: "eli5",
+          title: "En Basit Haliyle (5 Yaşındaki Biri İçin): Tüm Bulmacaları Tek Kutuya Sığdırmak!",
+          content: "Uzun uzun $2x + y = 5$ ve $x - 3y = 6$ yazmak yerine sayıları **$A$** kutusuna, bilinmeyenleri **$x$** listesine, sonuçları **$b$** listesine koyarız ve tek bir cümle yazarız: **$Ax = b$**! Bu aslında şu sorudur: *\"$A$'nın sütun oklarını kaçar kaçar karıştırırsam tam $b$ hedefine varırım?\"*"
+        },
+        {
           type: "story",
           title: "Dağınık Denklemleri Tek Bir Bavula Sığdırmak",
           content:
@@ -413,6 +428,11 @@ window.VBA131_DATA.hafta11Konu = {
       summary:
         "Çarpımın transpozu neden ters döner, $A^T A$ neden hep simetriktir ve matris çarpımı yapay zekayı nasıl çalıştırır?",
       blocks: [
+        {
+          type: "eli5",
+          title: "En Basit Haliyle (5 Yaşındaki Biri İçin): Aynaya Bakan Tablolar ve Yapay Zekâ!",
+          content: "Satırları sütun yapınca ($A^T$) tablo **aynı kalıyorsa** ona **simetrik matris** denir (kelebeğin iki kanadı gibi!). Yapay zekâdaki **sinir ağları** her katmanda sadece **$y = Wx + b$** matris çarpımı yapar; **Google PageRank** ise milyonlarca web sitesini dev bir geçiş matrisiyle sıralar!"
+        },
         {
           type: "story",
           title: "Ayakkabı-Çorap Çıkarma Kuralı: (AB)ᵀ Neden BᵀAᵀ Olur?",
@@ -601,5 +621,21 @@ window.VBA131_DATA.hafta11Konu = {
       formula: "$y = Wx + b \\; (\\text{Sinir Ağı}), \\quad \\hat{y} = Xw \\; (\\text{Regresyon})$",
       note: "Yapay zeka, regresyon, görüntü filtreleme ve PageRank'in temeli."
     }
+  ],
+  resources: [
+  "Strang, G. (2016). Introduction to Linear Algebra, 5th ed. Wellesley-Cambridge Press — Bölüm 1.4: Matris Çarpımı (s. 36–50)",
+  "Strang, G. (2016) — Bölüm 2.1: Vektör Uzayları ve Alt Uzaylar (s. 77–86)",
+  "Strang, G. (2016) — Bölüm 2.2: Ax = 0 ve Ax = b Çözümü (s. 86–103)"
+],
+  nextWeek: {
+  "title": "Hafta 12: Lineer Denklem Sistemleri ve Eliminasyon",
+  "bullets": [
+    "Genişletilmiş matris $[A|b]$",
+    "Gauss eliminasyonu",
+    "Gauss-Jordan (RREF)",
+    "Pivot, serbest değişken ve Rank",
+    "Çözüm durumları (tek, sonsuz, yok)",
+    "Lineer bağımsızlık"
   ]
+}
 };
