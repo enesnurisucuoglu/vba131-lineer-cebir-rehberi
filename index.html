@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VBA 131 Matematik I — İnteraktif Çalışma Rehberi (Hafta 10 &amp; 11)</title>
+  <meta name="description" content="OSTİM Teknik Üniversitesi VBA 131 Matematik I dersi Hafta 10 (Vektörler) ve Hafta 11 (Matrisler) için interaktif konu anlatımı, canlı görselleştirme laboratuvarları ve 130 çözümlü soru." />
+
+  <!-- KaTeX (Graceful fallback if offline) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Mobile Header -->
+  <header class="mobile-header">
+    <button id="menu-toggle-btn" class="icon-btn" aria-label="Menüyü aç/kapat" title="Menü">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="mobile-brand">
+      <span class="brand-badge">VBA 131</span>
+      <span class="mobile-brand-title">Lineer Cebir Rehberi</span>
+    </div>
+    <button id="mobile-theme-btn" class="icon-btn" aria-label="Temayı değiştir" title="Tema Değiştir">
+      <span class="theme-icon">🌙</span>
+    </button>
+  </header>
+
+  <!-- Mobile Drawer Backdrop -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Fixed Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Ana Navigasyon">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <span>Σ</span>
+          </div>
+          <div class="brand-text">
+            <div class="brand-course">VBA 131 · Matematik I</div>
+            <div class="brand-sub">Hafta 10 &amp; 11 Çalışma Rehberi</div>
+          </div>
+        </div>
+        <button id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Menüyü kapat">✕</button>
+      </div>
+
+      <!-- Progress Summary Card -->
+      <section class="progress-card" aria-label="Çalışma İlerlemesi">
+        <div class="progress-card-top">
+          <span class="progress-label">Genel İlerleme</span>
+          <strong id="overall-progress-pct" class="progress-pct">0%</strong>
+        </div>
+        <div class="progress-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overall-progress-track">
+          <div id="overall-progress-fill" class="progress-bar-fill" style="width: 0%"></div>
+        </div>
+        <div class="progress-stats">
+          <div class="pstat">
+            <span class="pstat-val" id="stat-sections">0/8</span>
+            <span class="pstat-lbl">Bölüm</span>
+          </div>
+          <div class="pstat">
+            <span class="pstat-val" id="stat-questions">0/0</span>
+            <span class="pstat-lbl">Soru</span>
+          </div>
+          <div class="pstat">
+            <span class="pstat-val" id="stat-quiz">0/0</span>
+            <span class="pstat-lbl">Quiz</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Navigation Menu -->
+      <nav class="sidebar-nav">
+        <div class="nav-group">
+          <button class="nav-tab active" data-view="hafta10" id="nav-hafta10">
+            <span class="nav-icon">📐</span>
+            <span class="nav-label">Hafta 10: Vektörler</span>
+            <span class="nav-pill" id="pill-h10">0/4</span>
+          </button>
+          <div class="nav-sublist" id="sublist-hafta10"></div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-tab" data-view="hafta11" id="nav-hafta11">
+            <span class="nav-icon">🧮</span>
+            <span class="nav-label">Hafta 11: Matrisler</span>
+            <span class="nav-pill" id="pill-h11">0/4</span>
+          </button>
+          <div class="nav-sublist" id="sublist-hafta11"></div>
+        </div>
+
+        <div class="nav-divider"></div>
+
+        <div class="nav-group">
+          <button class="nav-tab" data-view="sorular" id="nav-sorular">
+            <span class="nav-icon">📝</span>
+            <span class="nav-label">Tüm Çözümlü Sorular</span>
+            <span class="nav-pill" id="pill-sorular">130</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-tab" data-view="labs" id="nav-labs">
+            <span class="nav-icon">🔬</span>
+            <span class="nav-label">İnteraktif Laboratuvarlar</span>
+            <span class="nav-pill">7</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Sidebar Footer Controls -->
+      <div class="sidebar-footer">
+        <button id="theme-toggle-btn" class="sidebar-action-btn" type="button">
+          <span class="theme-icon">🌙</span>
+          <span id="theme-toggle-text">Karanlık Tema</span>
+        </button>
+        <button id="reset-progress-btn" class="sidebar-action-btn subtle-danger" type="button" title="İlerlemeyi sıfırla">
+          <span>↺</span>
+          <span>Sıfırla</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="main-content" tabindex="-1">
+      <div id="view-root" class="view-root">
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>İçerik yükleniyor...</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Back to top button -->
+  <button id="back-to-top" class="back-to-top" aria-label="Yukarı çık" title="Yukarı çık">↑</button>
+
+  <!-- Data Scripts (Classic tags for file:// compatibility without CORS issues) -->
+  <script>
+    window.VBA131_DATA = window.VBA131_DATA || {};
+  </script>
+  <script src="data/hafta10_konu.js"></script>
+  <script src="data/hafta10_sorular.js"></script>
+  <script src="data/hafta11_konu.js"></script>
+  <script src="data/hafta11_sorular.js"></script>
+
+  <!-- Visuals & Application Logic -->
+  <script src="visuals.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
